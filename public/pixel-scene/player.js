@@ -6,17 +6,19 @@
   function notify(type, extra) {
     parent.postMessage(Object.assign({ source: "pixel-scene", type: type }, extra), location.origin);
   }
-  function fail(error) { console.error("PixelScenePrototype:", error); notify("error"); }
+  function revokeURLs() { objectURLs.forEach(URL.revokeObjectURL); objectURLs = []; }
+  function fail(error) { revokeURLs(); console.error("PixelScenePrototype:", error); notify("error"); }
   function preventGesture(event) { if (event.cancelable) event.preventDefault(); }
+  canvas.addEventListener("contextmenu", function (event) { event.preventDefault(); });
   canvas.addEventListener("touchstart", preventGesture, { passive: false });
   canvas.addEventListener("touchmove", preventGesture, { passive: false });
   canvas.addEventListener("gesturestart", preventGesture, { passive: false });
   canvas.addEventListener("gesturechange", preventGesture, { passive: false });
-  canvas.addEventListener("pointerdown", function () { canvas.focus(); });
-  async function download(asset, onProgress) {
+  canvas.addEventListener("pointerdown", function () { canvas.focus({ preventScroll: true }); });
+  async function download(asset, cache, onProgress) {
     var url = new URL(asset.url, location.href).href;
-    var cache = null, response = null;
-    try { cache = await caches.open("pixel-scene-v1"); response = await cache.match(url); } catch (error) {}
+    var response = null;
+    if (cache) { try { response = await cache.match(url); } catch (error) {} }
     if (!response) {
       response = await fetch(url);
       if (!response.ok) throw Error("Download failed: " + response.status);
@@ -38,7 +40,7 @@
     var head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
     var result = head[0] === 0x1f && head[1] === 0x8b ?
       await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).blob() : blob;
-    var url = URL.createObjectURL(new Blob([result], { type: type }));
+    var url = URL.createObjectURL(result.type === type ? result : new Blob([result], { type: type }));
     objectURLs.push(url);
     return url;
   }
@@ -47,11 +49,15 @@
     starting = true;
     notify("starting");
     try {
-      var manifest = prepared.manifest;
-      var urls = await Promise.all(["scene.data", "scene.framework.js", "scene.wasm"].map(function (name) {
-        return unpack(prepared.blobs[name], manifest[name].type);
-      }));
+      var manifest = prepared.manifest, blobs = prepared.blobs;
       prepared = null;
+      var names = ["scene.data", "scene.framework.js", "scene.wasm"];
+      var urls = [];
+      for (var i = 0; i < names.length; i++) {
+        var name = names[i], blob = blobs[name];
+        blobs[name] = null;
+        urls.push(await unpack(blob, manifest[name].type));
+      }
       instance = await createUnityInstance(canvas, {
         arguments: [], dataUrl: urls[0], frameworkUrl: urls[1], codeUrl: urls[2],
         streamingAssetsUrl: "StreamingAssets", companyName: "althafm",
@@ -61,7 +67,7 @@
         showBanner: function (message, type) { if (type === "error") fail(message); },
         errorHandler: function (message) { fail(message); return true; }
       }, function (value) { notify("progress", { value: 0.8 + value * 0.2 }); });
-      objectURLs.forEach(URL.revokeObjectURL); objectURLs = [];
+      revokeURLs();
       notify("ready");
     } catch (error) { fail(error); }
   }
@@ -78,10 +84,17 @@
     if (!navigator.gpu || !window.DecompressionStream) throw Error("Required browser features unavailable");
     var response = await fetch("build.json", { cache: "no-cache" });
     if (!response.ok) throw Error("Build manifest unavailable");
-    var manifest = await response.json(), blobs = {}, loaded = {};
+    var manifest = await response.json(), blobs = {}, loaded = {}, cache = null;
+    try { cache = await caches.open("pixel-scene-v1"); } catch (error) {}
+    if (cache) {
+      var keep = new Set(Object.values(manifest).map(function (asset) { return new URL(asset.url, location.href).href; }));
+      cache.keys().then(function (keys) {
+        keys.forEach(function (req) { if (!keep.has(req.url)) cache.delete(req); });
+      }).catch(function () {});
+    }
     var total = Object.values(manifest).reduce(function (sum, asset) { return sum + asset.size; }, 0);
     await Promise.all(Object.keys(manifest).map(async function (name) {
-      blobs[name] = await download(manifest[name], function (bytes) {
+      blobs[name] = await download(manifest[name], cache, function (bytes) {
         loaded[name] = bytes;
         if (performance.now() - lastProgress >= 100) {
           lastProgress = performance.now();
@@ -89,6 +102,7 @@
         }
       });
     }));
+    notify("progress", { value: 0.8 });
     prepared = { manifest: manifest, blobs: blobs };
     notify("prepared");
     start();

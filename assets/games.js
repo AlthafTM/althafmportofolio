@@ -119,7 +119,11 @@
       });
     }
     track.addEventListener("scroll", scheduleNavUpdate, { passive: true });
-    window.addEventListener("resize", scheduleNavUpdate, { passive: true });
+    if (window.ResizeObserver) {
+      new ResizeObserver(scheduleNavUpdate).observe(track);
+    } else {
+      window.addEventListener("resize", scheduleNavUpdate, { passive: true });
+    }
 
     // Pointer drag-to-scroll (mouse, pen, touch)
     var dragging = false;
@@ -176,9 +180,6 @@
 
     if (options.onReady) options.onReady(updateNav);
     requestAnimationFrame(updateNav);
-    Array.prototype.forEach.call(track.querySelectorAll("img"), function (im) {
-      if (!im.complete) im.addEventListener("load", updateNav);
-    });
 
     return wrap;
   }
@@ -199,12 +200,12 @@
       var body = el("span", "achievement__body");
       body.appendChild(el("span", "achievement__title", item.title || ""));
       if (item.event) body.appendChild(el("span", "achievement__event", item.event));
-      if (item.certificate) {
-        body.appendChild(img(item.certificate, (item.title || "Certificate") + " certificate", "achievement__certificate"));
-      }
 
       var main = el("span", "achievement__main");
-      main.appendChild(img("public/bxltrophy.svg", "", "achievement__trophy"));
+      var trophy = img("public/bxltrophy.svg", "", "achievement__trophy");
+      trophy.width = 26;
+      trophy.height = 26;
+      main.appendChild(trophy);
       main.appendChild(body);
       card.appendChild(main);
 
@@ -258,22 +259,28 @@
   function renderHome(data) {
     var mount = document.getElementById("games");
     if (mount) {
+      var gamesFrag = document.createDocumentFragment();
       data.games.forEach(function (game, i) {
         var card = gameCard(game);
         if (i % 2 === 1) card.classList.add("game--flip");
-        mount.appendChild(card);
+        gamesFrag.appendChild(card);
       });
+      mount.appendChild(gamesFrag);
     }
 
     var stackMount = document.getElementById("skills");
     if (stackMount) {
+      var stackFrag = document.createDocumentFragment();
       var skills = (data.stack || []).slice().sort(function (a, b) {
         return (b.level || 0) - (a.level || 0);
       });
       skills.forEach(function (item) {
         var li = el("li", "skill reveal");
         var top = el("div", "skill__top");
-        top.appendChild(img(item.icon, "", "skill__icon" + (item.iconTheme === "original" ? " skill__icon--original" : "")));
+        var icon = img(item.icon, "", "skill__icon" + (item.iconTheme === "original" ? " skill__icon--original" : ""));
+        icon.width = 34;
+        icon.height = 34;
+        top.appendChild(icon);
         top.appendChild(el("span", "skill__name", item.name));
         li.appendChild(top);
 
@@ -287,21 +294,27 @@
           meter.appendChild(seg);
         }
         li.appendChild(meter);
-        stackMount.appendChild(li);
+        stackFrag.appendChild(li);
       });
+      stackMount.appendChild(stackFrag);
     }
 
     var socialMount = document.getElementById("socials");
     if (socialMount) {
+      var socialFrag = document.createDocumentFragment();
       data.socials.forEach(function (item) {
         var a = el("a", "social reveal");
         a.href = item.url;
         a.target = "_blank";
         a.rel = "noreferrer noopener";
-        a.appendChild(img(item.icon, ""));
+        var sIcon = img(item.icon, "");
+        sIcon.width = 32;
+        sIcon.height = 32;
+        a.appendChild(sIcon);
         a.appendChild(el("span", "", item.name));
-        socialMount.appendChild(a);
+        socialFrag.appendChild(a);
       });
+      socialMount.appendChild(socialFrag);
     }
 
   }
@@ -508,8 +521,12 @@
   function initHeader() {
     var header = document.querySelector(".site-header");
     if (!header) return;
+    var scrolled = null;
     function onScroll() {
-      header.classList.toggle("is-scrolled", window.scrollY > 12);
+      var next = window.scrollY > 12;
+      if (next === scrolled) return;
+      scrolled = next;
+      header.classList.toggle("is-scrolled", next);
     }
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();

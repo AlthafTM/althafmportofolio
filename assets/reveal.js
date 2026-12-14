@@ -24,14 +24,24 @@
   scan(document.querySelector("main"));
   // Also cover game details opened without interrupting the music player.
   new MutationObserver(function (mutations) {
-    targets.forEach(function (item) {
-      if (!item.isConnected) { observer.unobserve(item); targets.delete(item); }
-    });
+    var main = document.querySelector("main");
+    var touched = false;
     mutations.forEach(function (mutation) {
+      if (mutation.removedNodes.length && (!main || mutation.target === document.body || mutation.target === main || (mutation.target.nodeType === 1 && mutation.target.closest("main")))) {
+        touched = true;
+      }
       mutation.addedNodes.forEach(function (item) {
-        if (item.nodeType === 1 && (item.matches("main") || item.closest("main"))) scan(item);
+        if (item.nodeType === 1 && (item.matches("main") || item.closest("main"))) {
+          touched = true;
+          scan(item);
+        }
       });
     });
+    if (touched) {
+      targets.forEach(function (item) {
+        if (!item.isConnected) { observer.unobserve(item); targets.delete(item); }
+      });
+    }
   }).observe(document.body, { childList: true, subtree: true });
   motion.addEventListener("change", function () {
     targets.forEach(function (item) {

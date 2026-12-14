@@ -9,7 +9,7 @@ window.GAMES_DATA = {
       "id": "rogueblast",
       "title": "RogueBlast : Pixel Puzzle",
       "order": "01",
-      "icon": "public/Bounce2050-4vff.png",
+      "icon": "public/Bounce2050-4vff.webp",
       "description": "RogueBlast is a 2D Puzzle game that fuse hypercasual gameplay of the hit-game Block Blast with Roguelite or Roguelike elements, with buffs, passive and boss to beat, RogueBlast offer the player new fresh experience that they never play before.",
       "availability": [
         "itch.io",
@@ -21,14 +21,14 @@ window.GAMES_DATA = {
       },
       "badges": {
         "itch": "public/itchiobadge.svg",
-        "playstore": "public/playstoreicon.png"
+        "playstore": "public/playstoreicon.webp"
       },
       "images": [
-        "public/Bounce2050-1lsf.png",
-        "public/Bounce2050-k6y.png",
-        "public/Bounce2050-q554.png",
-        "public/Bounce2050-v8g7.png",
-        "public/Bounce2050-yg9.png"
+        "public/Bounce2050-1lsf.webp",
+        "public/Bounce2050-k6y.webp",
+        "public/Bounce2050-q554.webp",
+        "public/Bounce2050-v8g7.webp",
+        "public/Bounce2050-yg9.webp"
       ],
       "details": {
         "devTime": "4 months",
@@ -40,7 +40,7 @@ window.GAMES_DATA = {
         {
           "title": "Best Game Design",
           "event": "COMPFEST 17 Indie Game Ignite",
-          "certificate": "public/compfest17bestgamecert.jpg"
+          "certificate": "public/compfest17bestgamecert.webp"
         }
       ],
       "difficulties": [
@@ -106,7 +106,7 @@ window.GAMES_DATA = {
       "id": "bounce",
       "title": "Bounce!",
       "order": "03",
-      "icon": "public/Bounce2007-0wo5.png",
+      "icon": "public/Bounce2007-0wo5.webp",
       "description": "Bounce! is a 2D puzzle game that challenges players to move a ball by dragging it back like a catapult. The goal is to navigate the ball through a series of bounces to reach the finish line. This game sharpens your coordination and critical thinking skills as you strategize each move.",
       "availability": [
         "itch.io"
@@ -120,10 +120,10 @@ window.GAMES_DATA = {
         "playstore": ""
       },
       "images": [
-        "public/Bounce2012-406i.png",
-        "public/Bounce2012-d93i.png",
-        "public/Bounce2012-1jf6.png",
-        "public/Bounce2012-4ipa.png"
+        "public/Bounce2012-406i.webp",
+        "public/Bounce2012-d93i.webp",
+        "public/Bounce2012-1jf6.webp",
+        "public/Bounce2012-4ipa.webp"
       ],
       "details": {
         "devTime": "4 months",
@@ -149,7 +149,7 @@ window.GAMES_DATA = {
       "id": "undertaker",
       "title": "Undertaker",
       "order": "04",
-      "icon": "public/Bounce2007-dnu.png",
+      "icon": "public/Bounce2007-dnu.webp",
       "description": "Undertaker is a 3D horror game inspired by Indonesian folktales, where you play as an undertaker assigned to clean a grave in a dense forest. As you proceed with the task, an unsettling feeling grows, and the forest around you becomes increasingly eerie and strange.",
       "availability": [
         "itch.io"
@@ -163,10 +163,10 @@ window.GAMES_DATA = {
         "playstore": ""
       },
       "images": [
-        "public/Bounce2012-q5p9.png",
-        "public/Bounce2012-rypi.png",
-        "public/Bounce2012-aw7r.png",
-        "public/Bounce2012-2oc.png"
+        "public/Bounce2012-q5p9.webp",
+        "public/Bounce2012-rypi.webp",
+        "public/Bounce2012-aw7r.webp",
+        "public/Bounce2012-2oc.webp"
       ],
       "details": {
         "devTime": "4 months",

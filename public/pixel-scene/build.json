@@ -1,17 +1,17 @@
 {
   "scene.wasm": {
-    "url": "Build/scene-e22aba414b2c.wasm.gz",
+    "url": "Build/scene-bbeff96c9960.wasm.gz",
     "type": "application/wasm",
-    "size": 16380719
+    "size": 17780586
   },
   "scene.framework.js": {
-    "url": "Build/scene-8d4faff2a38e.framework.js.gz",
+    "url": "Build/scene-d07b99644f34.framework.js.gz",
     "type": "text/javascript",
-    "size": 88422
+    "size": 81922
   },
   "scene.data": {
-    "url": "Build/scene-cb33362008ae.data.gz",
+    "url": "Build/scene-9c5da04d1621.data.gz",
     "type": "application/octet-stream",
-    "size": 10567212
+    "size": 15147763
   }
 }

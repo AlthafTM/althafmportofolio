@@ -5,6 +5,7 @@
   try { if (localStorage.getItem("language") === "id") language = "id"; } catch (error) {}
   var originals = new WeakMap();
   var attributes = new WeakMap();
+  var hasTranslated = false;
   // Translate controls and descriptive copy; translate the hero introduction but preserve project names and other headings.
   var copySelector = ".hero__title, .hero__tagline, .skip-link, .not-found-link, .site-nav, .btn, .back-link, .detail__nav-label, .achievement__cta, .about__lead, .engine__text, .game__desc, .detail__desc, .panel__value, .point__text, .lightbox__hint, .detail__missing p, .load-error p, .not-found-text3, .current__desc, .current__controls, .current__note, .music__intro, .soundtrack__credit";
   function translate(text) {
@@ -27,22 +28,25 @@
       credit.textContent = "t3ssel8r";
       paragraph.replaceChildren(document.createTextNode(parts[0]), credit, document.createTextNode(parts[1]));
     });
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    var node;
-    while ((node = walker.nextNode())) {
-      if (node.parentElement.closest("script, style, .language-switch, .current__desc") || !node.parentElement.closest(copySelector)) continue;
-      if (!originals.has(node)) originals.set(node, node.nodeValue);
-      node.nodeValue = translate(originals.get(node));
-    }
-    document.querySelectorAll("button[aria-label], button[title], a[aria-label], nav[aria-label]").forEach(function (element) {
-      if (element.matches(".language-switch, .theme-toggle")) return;
-      if (!attributes.has(element)) {
-        var values = {};
-        ["aria-label", "title"].forEach(function (name) { if (element.hasAttribute(name)) values[name] = element.getAttribute(name); });
-        attributes.set(element, values);
+    if (language !== "en" || hasTranslated) {
+      hasTranslated = true;
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement.closest("script, style, .language-switch, .current__desc") || !node.parentElement.closest(copySelector)) continue;
+        if (!originals.has(node)) originals.set(node, node.nodeValue);
+        node.nodeValue = translate(originals.get(node));
       }
-      Object.entries(attributes.get(element)).forEach(function (pair) { element.setAttribute(pair[0], translate(pair[1])); });
-    });
+      document.querySelectorAll("button[aria-label], button[title], a[aria-label], nav[aria-label]").forEach(function (element) {
+        if (element.matches(".language-switch, .theme-toggle")) return;
+        if (!attributes.has(element)) {
+          var values = {};
+          ["aria-label", "title"].forEach(function (name) { if (element.hasAttribute(name)) values[name] = element.getAttribute(name); });
+          attributes.set(element, values);
+        }
+        Object.entries(attributes.get(element)).forEach(function (pair) { element.setAttribute(pair[0], translate(pair[1])); });
+      });
+    }
     document.querySelectorAll(".language-switch").forEach(function (button) {
       button.setAttribute("aria-checked", String(language === "id"));
       button.setAttribute("aria-label", language === "en" ? "Language: English. Switch to Bahasa Indonesia" : "Bahasa: Indonesia. Beralih ke English");
@@ -63,6 +67,9 @@
       var flag = document.createElement("img");
       flag.src = new URL("flag-" + code + ".svg?v=uk-20261009", publicURL).href;
       flag.alt = "";
+      flag.width = 24;
+      flag.height = 16;
+      flag.decoding = "async";
       flagWrap.appendChild(flag);
       button.appendChild(flagWrap);
     });

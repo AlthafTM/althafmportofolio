@@ -2,7 +2,7 @@
   "use strict";
   var mount = document.getElementById("soundtracks");
   if (!mount) return;
-  var players = [], active = null, carried = false, errorText = "", frame = 0;
+  var players = [], active = null, carried = false, errorText = "", frame = 0, dockFrame = 0;
   var notice = document.getElementById("music-status");
   var home = document.getElementById("main"), homeTitle = document.title, homeScroll = 0;
   var homeURL = new URL(location.href), base = new URL("./", homeURL);
@@ -51,6 +51,10 @@
     if (active) { var rect = active.row.getBoundingClientRect(); visible = carried && document.body.dataset.page === "game" || rect.top < 90 || rect.bottom > innerHeight || !active.row.isConnected; }
     dock.classList.toggle("is-visible", visible); dock.toggleAttribute("inert", !visible);
   }
+  function scheduleDockVisibility() {
+    if (!active || dockFrame) return;
+    dockFrame = requestAnimationFrame(function () { dockFrame = 0; dockVisibility(); });
+  }
   function labels(player) {
     var playing = !player.audio.paused && !player.audio.ended;
     player.row.classList.toggle("is-playing", playing); icon(player.toggle, playing, player.track.title);
@@ -60,14 +64,24 @@
     close.setAttribute("aria-label", tr("Close music player")); dock.setAttribute("aria-label", tr("Music player")); dockVisibility();
   }
   function update(player) {
-    var d = duration(player), current = player.audio.currentTime || 0;
+    var d = duration(player), current = player.audio.currentTime || 0, disabled = !Number.isFinite(player.audio.duration);
+    var pct = Math.min(100, current / d * 100) + "%", dStr = String(d), cStr = String(current);
+    var label = time(current) + " / " + time(d), labelChanged = player.lastLabel !== label;
     player.views.forEach(function (view) {
-      view.wave.style.setProperty("--progress", Math.min(100, current / d * 100) + "%");
-      view.seek.max = String(d); view.seek.value = String(current); view.seek.disabled = !Number.isFinite(player.audio.duration);
-      view.seek.setAttribute("aria-valuetext", time(current) + " / " + time(d));
+      view.wave.style.setProperty("--progress", pct);
+      if (view.seek.max !== dStr) view.seek.max = dStr;
+      view.seek.value = cStr;
+      if (view.seek.disabled !== disabled) view.seek.disabled = disabled;
+      if (labelChanged || view.lastLabel !== label) {
+        view.seek.setAttribute("aria-valuetext", label);
+        view.lastLabel = label;
+      }
     });
-    player.elapsed.textContent = time(current) + " / " + time(d);
-    if (active === player) dockTime.textContent = player.elapsed.textContent;
+    if (labelChanged) {
+      player.lastLabel = label;
+      player.elapsed.textContent = label;
+    }
+    if (active === player && dockTime.textContent !== label) dockTime.textContent = label;
   }
   function tick() { frame = 0; if (active && !active.audio.paused) { update(active); frame = requestAnimationFrame(tick); } }
   function choose(player) {
@@ -99,7 +113,7 @@
     var controls = node("div", "soundtrack__controls"), bottom = node("div", "soundtrack__bottom");
     controls.append(control, waveform(player)); bottom.append(elapsed, volumeWrap); main.append(heading, controls, bottom);
     var game = node("a", "soundtrack__game"); game.href = "game.html?id=exsilva";
-    var image = node("img"); image.src = "public/exsilva-logo.webp"; image.alt = ""; image.width = 56; image.height = 56; image.loading = "lazy";
+    var image = node("img"); image.src = "public/exsilva-logo.webp"; image.alt = ""; image.width = 56; image.height = 56; image.loading = "lazy"; image.decoding = "async";
     var gameText = node("span", "soundtrack__game-text"); gameText.append(node("span", "soundtrack__credit", "Created for"), node("strong", "", "Exsilva Project"));
     game.append(image, gameText, node("span", "soundtrack__arrow", "→")); row.append(main, game); mount.appendChild(row);
     control.addEventListener("click", function () { toggle(player); });
@@ -146,7 +160,7 @@
     event.preventDefault(); event.stopImmediatePropagation(); navigate(url, true);
   }, true);
   window.addEventListener("popstate", function () { if (carried) navigate(new URL(location.href), false); });
-  window.addEventListener("scroll", dockVisibility, {passive: true}); window.addEventListener("resize", dockVisibility);
+  window.addEventListener("scroll", scheduleDockVisibility, {passive: true}); window.addEventListener("resize", scheduleDockVisibility, {passive: true});
   document.addEventListener("languagechange", function () { players.forEach(labels); notice.textContent = tr(errorText); });
   window.addEventListener("pagehide", function () { players.forEach(function (p) { p.audio.pause(); }); });
   if (window.PortfolioLanguage) window.PortfolioLanguage.apply();
