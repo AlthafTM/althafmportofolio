@@ -68,7 +68,11 @@
         dataCaching: false,
         cacheControl: function () { return "no-store"; },
         showBanner: function (message, type) { if (type === "error") fail(message); },
-        errorHandler: function (message) { fail(message); return true; }
+        errorHandler: function (message) {
+          if (/ResizeObserver loop/i.test(String(message))) return true;
+          fail(message);
+          return true;
+        }
       }, function (value) { notify("progress", { value: 0.8 + value * 0.2 }); });
       revokeURLs();
       notify("ready");

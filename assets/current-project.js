@@ -2,7 +2,7 @@
   "use strict";
   var stage = document.getElementById("prototype-stage");
   if (!stage) return;
-  var playerURL = new URL("../public/pixel-scene/player.html?v=build-20261214b", document.currentScript.src).href;
+  var playerURL = new URL("../public/pixel-scene/player.html?v=build-20261214c", document.currentScript.src).href;
   var status = document.getElementById("prototype-status");
   var progress = document.getElementById("prototype-progress");
   var play = document.getElementById("prototype-play");
@@ -79,8 +79,13 @@
       frame.style.left = frame.style.top = "0";
     }
   }
-  if (window.ResizeObserver) new ResizeObserver(fitFrame).observe(stage);
-  else window.addEventListener("resize", fitFrame, { passive: true });
+  var fitPending = 0;
+  function scheduleFit() {
+    if (fitPending) return;
+    fitPending = requestAnimationFrame(function () { fitPending = 0; fitFrame(); });
+  }
+  if (window.ResizeObserver) new ResizeObserver(scheduleFit).observe(stage);
+  else window.addEventListener("resize", scheduleFit, { passive: true });
   async function start() {
     if (frame || checking) return;
     checking = true;
