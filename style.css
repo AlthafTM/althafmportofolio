@@ -1907,9 +1907,12 @@ section[id] { scroll-margin-top: 100px; }
 .current__controls { margin: 14px 0 0; color: var(--text-soft); font-size: .9rem; }
 .current__controls--touch { display: none; }
 .current__stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #08080a; isolation: isolate; }
-.current__preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.current__carousel { position: absolute; inset: 0; }
+.current__preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .65s ease; will-change: opacity; }
+.current__preview.is-active { opacity: 1; }
 .current__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; }
 .current__stage[data-state="running"] .current__frame { opacity: 1; pointer-events: auto; }
+.current__stage[data-state="running"] .current__carousel,
 .current__stage[data-state="running"] .current__preview,
 .current__stage[data-state="running"] .current__overlay { display: none; }
 .current__overlay { position: absolute; inset: 0; padding: clamp(12px, 3vw, 24px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(8,8,10,.32); color: #f4f5f7; }

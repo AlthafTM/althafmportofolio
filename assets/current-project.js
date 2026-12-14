@@ -10,6 +10,34 @@
   var fullscreen = document.getElementById("prototype-fullscreen");
   var frame = null, state = "idle", message = "Press Play to explore the demo.";
   var checking = false, loadTimer = 0, generation = 0;
+  var slides = Array.prototype.slice.call(stage.querySelectorAll(".current__preview"));
+  var slideIndex = 0, slideTimer = 0, stageVisible = true;
+  var reducedMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  function warmSlides() {
+    slides.forEach(function (img) { if (img.loading === "lazy") img.loading = "eager"; });
+  }
+  function stepSlide() {
+    if (slides.length < 2) return;
+    var next = (slideIndex + 1) % slides.length;
+    var target = slides[next];
+    if (!target.complete || !target.naturalWidth) {
+      target.loading = "eager";
+      return;
+    }
+    slides[slideIndex].classList.remove("is-active");
+    target.classList.add("is-active");
+    slideIndex = next;
+  }
+  function syncCarousel() {
+    var shouldRun = slides.length > 1 && state !== "running" && stageVisible && !document.hidden && !reducedMotion.matches;
+    if (shouldRun && !slideTimer) {
+      warmSlides();
+      slideTimer = setInterval(stepSlide, 2000);
+    } else if (!shouldRun && slideTimer) {
+      clearInterval(slideTimer);
+      slideTimer = 0;
+    }
+  }
   function translate(text) {
     return window.PortfolioLanguage ? window.PortfolioLanguage.translate(text) : text;
   }
@@ -21,6 +49,7 @@
     fullscreen.disabled = state !== "running";
     stage.dataset.state = state;
     stage.setAttribute("aria-busy", String(checking || state === "loading"));
+    syncCarousel();
   }
   function stop(reason) {
     generation++;
@@ -117,6 +146,16 @@
   });
   document.addEventListener("languagechange", function () { status.textContent = translate(message); });
   window.addEventListener("pagehide", function () { stop("Demo stopped. Press Play to start again."); });
+  if (slides.length > 1) {
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        stageVisible = entries[0].isIntersecting;
+        syncCarousel();
+      }, { rootMargin: "200px 0px" }).observe(stage);
+    }
+    document.addEventListener("visibilitychange", syncCarousel);
+    if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", syncCarousel);
+  }
   controls();
   show(message);
   // Only the dedicated /play page opts into starting on arrival.
