@@ -17,12 +17,11 @@
   canvas.addEventListener("pointerdown", function () { canvas.focus({ preventScroll: true }); });
   async function download(asset, cache, onProgress) {
     var url = new URL(asset.url, location.href).href;
-    var response = null;
-    if (cache) { try { response = await cache.match(url); } catch (error) {} }
+    var response = null, fromCache = false;
+    if (cache) { try { response = await cache.match(url); fromCache = Boolean(response); } catch (error) {} }
     if (!response) {
       response = await fetch(url);
       if (!response.ok) throw Error("Download failed: " + response.status);
-      if (cache) cache.put(url, response.clone()).catch(function () {});
     }
     // GitHub Pages cannot set Brotli/gzip headers for Unity files. Ship gzip and
     // decompress explicitly with the browser's native streaming implementation.
@@ -34,7 +33,12 @@
       chunks.push(chunk.value); received += chunk.value.byteLength;
       onProgress(received);
     }
-    return new Blob(chunks, { type: asset.type });
+    var blob = new Blob(chunks, { type: asset.type });
+    if (cache && !fromCache) {
+      // Cache after reading so Cache Storage writes never backpressure the live download stream.
+      cache.put(url, new Response(blob, { headers: { "Content-Type": asset.type } })).catch(function () {});
+    }
+    return blob;
   }
   async function unpack(blob, type) {
     var head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
@@ -51,19 +55,18 @@
     try {
       var manifest = prepared.manifest, blobs = prepared.blobs;
       prepared = null;
-      var names = ["scene.data", "scene.framework.js", "scene.wasm"];
-      var urls = [];
-      for (var i = 0; i < names.length; i++) {
-        var name = names[i], blob = blobs[name];
+      var urls = await Promise.all(["scene.data", "scene.framework.js", "scene.wasm"].map(function (name) {
+        var blob = blobs[name];
         blobs[name] = null;
-        urls.push(await unpack(blob, manifest[name].type));
-      }
+        return unpack(blob, manifest[name].type);
+      }));
       instance = await createUnityInstance(canvas, {
         arguments: [], dataUrl: urls[0], frameworkUrl: urls[1], codeUrl: urls[2],
         streamingAssetsUrl: "StreamingAssets", companyName: "althafm",
         productName: "PixelScenePrototype", productVersion: "0.1",
         devicePixelRatio: navigator.maxTouchPoints > 0 ? 1 : Math.min(devicePixelRatio || 1, 1.5),
         dataCaching: false,
+        cacheControl: function () { return "no-store"; },
         showBanner: function (message, type) { if (type === "error") fail(message); },
         errorHandler: function (message) { fail(message); return true; }
       }, function (value) { notify("progress", { value: 0.8 + value * 0.2 }); });
@@ -86,12 +89,6 @@
     if (!response.ok) throw Error("Build manifest unavailable");
     var manifest = await response.json(), blobs = {}, loaded = {}, cache = null;
     try { cache = await caches.open("pixel-scene-v1"); } catch (error) {}
-    if (cache) {
-      var keep = new Set(Object.values(manifest).map(function (asset) { return new URL(asset.url, location.href).href; }));
-      cache.keys().then(function (keys) {
-        keys.forEach(function (req) { if (!keep.has(req.url)) cache.delete(req); });
-      }).catch(function () {});
-    }
     var total = Object.values(manifest).reduce(function (sum, asset) { return sum + asset.size; }, 0);
     await Promise.all(Object.keys(manifest).map(async function (name) {
       blobs[name] = await download(manifest[name], cache, function (bytes) {
@@ -102,6 +99,12 @@
         }
       });
     }));
+    if (cache) {
+      var keep = new Set(Object.values(manifest).map(function (asset) { return new URL(asset.url, location.href).href; }));
+      cache.keys().then(function (keys) {
+        keys.forEach(function (req) { if (!keep.has(req.url)) cache.delete(req); });
+      }).catch(function () {});
+    }
     notify("progress", { value: 0.8 });
     prepared = { manifest: manifest, blobs: blobs };
     notify("prepared");

@@ -2,7 +2,7 @@
   "use strict";
   var stage = document.getElementById("prototype-stage");
   if (!stage) return;
-  var playerURL = new URL("../public/pixel-scene/player.html?v=build-20261214", document.currentScript.src).href;
+  var playerURL = new URL("../public/pixel-scene/player.html?v=build-20261214b", document.currentScript.src).href;
   var status = document.getElementById("prototype-status");
   var progress = document.getElementById("prototype-progress");
   var play = document.getElementById("prototype-play");
@@ -29,7 +29,7 @@
     slideIndex = next;
   }
   function syncCarousel() {
-    var shouldRun = slides.length > 1 && state !== "running" && stageVisible && !document.hidden && !reducedMotion.matches;
+    var shouldRun = slides.length > 1 && !checking && state === "idle" && stageVisible && !document.hidden && !reducedMotion.matches;
     if (shouldRun && !slideTimer) {
       warmSlides();
       slideTimer = setInterval(stepSlide, 2000);
@@ -156,8 +156,11 @@
     document.addEventListener("visibilitychange", syncCarousel);
     if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", syncCarousel);
   }
-  controls();
-  show(message);
   // Only the dedicated /play page opts into starting on arrival.
-  if (stage.dataset.autoplay === "true") start();
+  if (stage.dataset.autoplay === "true") {
+    start();
+  } else {
+    controls();
+    show(message);
+  }
 })();
