@@ -346,7 +346,25 @@
       return;
     }
 
-    document.title = game.title + " — " + data.site.name;
+    var pageTitle = game.title + " — " + data.site.name + " (Althaf Tristan Maheswara)";
+    var pageUrl = "https://althafm.is-a.dev/game.html?id=" + encodeURIComponent(game.id);
+    document.title = pageTitle;
+    // No static canonical in game.html: one shared URL would fold every ?id= page into one.
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = pageUrl;
+    var descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.content = game.title + " by Althaf M (Althaf Tristan Maheswara): " + game.description;
+    var ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.content = pageTitle;
+    var ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.content = game.description;
+    var ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.content = pageUrl;
 
     var wrap = el("div", "wrap");
 

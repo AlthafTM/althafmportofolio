@@ -1,12 +1,19 @@
-# Althaf M. — Game Developer Portfolio
+# Althaf M (Althaf Tristan Maheswara) — Game Developer Portfolio
 
-> Personal portfolio of Althaf Tristan Maheswara, a Unity game developer.
+> Official game developer portfolio of Althaf Tristan Maheswara (also known as Althaf M, Althaf Tristan M, Tristan M, Althaf Dev, Althaf Gamedev, and AlthafTM) — an Indonesian indie game developer building with Unity Engine, C#, C++, Go, Blender, and FL Studio.
 
 ## Pages
 
-- [Home](./index.html): About, game projects, programming languages, and socials.
-- [Game detail](./game.html?id=bounce): Each game has its own page with screenshots, dev time, budget, tools, and lessons learned.
+- [Home](https://althafm.is-a.dev/): Overview, playable 3D pixel scenery prototype, shipped Unity games, original game soundtracks, skills, and social links.
+- [Play 3D Pixel Scene Prototype](https://althafm.is-a.dev/play/): Direct playable WebGPU demo inspired by t3ssel8r.
+- [RogueBlast : Pixel Puzzle](https://althafm.is-a.dev/game.html?id=rogueblast): COMPFEST 17 Best Game Design winner on Google Play & itch.io.
+- [Exsilva Project](https://althafm.is-a.dev/game.html?id=exsilva): COMPFEST 18 Indie Game Ignite finalist 2.5D story-driven RPG.
+- [Bounce!](https://althafm.is-a.dev/game.html?id=bounce): 2D physics catapult puzzle game on itch.io.
+- [Undertaker](https://althafm.is-a.dev/game.html?id=undertaker): 3D Indonesian folktale horror game on itch.io.
 
-## Data
+## Profiles
 
-- [games.js](./data/games.js): All site content is modular and rendered from this file.
+- GitHub: https://github.com/AlthafTM
+- LinkedIn: https://www.linkedin.com/in/althaf-tristan-maheswara-857912246/
+- itch.io: https://althafm.itch.io/
+- Instagram: https://www.instagram.com/althafmmm/
